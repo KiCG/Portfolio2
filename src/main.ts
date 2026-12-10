@@ -232,6 +232,245 @@ function initRevealUpOnScroll() {
   targets.forEach((el) => observer.observe(el));
 }
 
+// [data-zapproach-container] に含まれる [data-zapproach] / [data-zapproach-arrive] を
+// コンテナの進行度 (0〜1) に合わせて scale + opacity でアニメーションする。
+//
+// mode (data-zapproach-mode):
+//   既定 ('compact'): progress = -rect.top / (rect.height - vh)
+//     コンテナ上端が viewport 上端に来た瞬間を 0、下端が viewport 下端に来た瞬間を 1。
+//     About のように sticky で中央に留めるセクション向け。
+//   'extended'      : progress = (vh - rect.top) / (vh + rect.height)
+//     コンテナが入り始めた瞬間を 0、完全に抜けた瞬間を 1。入場中にも動く。
+//     History のように進入時点からヘッダーを立ち上げたい場合に使う。
+//
+// kind:
+//   'full'    : 接近 → プラトー → 通過 (通り過ぎてフェードアウトする)
+//   'arrive'  : 接近のみ、プラトー到達後はずっと scale 1 のまま (タイトルを "着地させる")
+function initZApproachOnScroll() {
+  const containers = Array.from(document.querySelectorAll<HTMLElement>('[data-zapproach-container]'));
+  if (containers.length === 0) return;
+
+  type ElKind = 'full' | 'arrive';
+  type Mode = 'compact' | 'extended';
+  type Entry = {
+    container: HTMLElement;
+    mode: Mode;
+    items: Array<{ el: HTMLElement; kind: ElKind }>;
+  };
+  const entries: Entry[] = containers.map((container) => {
+    const items: Entry['items'] = [];
+    for (const el of container.querySelectorAll<HTMLElement>('[data-zapproach]')) {
+      items.push({ el, kind: 'full' });
+    }
+    for (const el of container.querySelectorAll<HTMLElement>('[data-zapproach-arrive]')) {
+      items.push({ el, kind: 'arrive' });
+    }
+    const mode: Mode = container.dataset.zapproachMode === 'extended' ? 'extended' : 'compact';
+    return { container, mode, items };
+  });
+
+  const APPROACH_END = 0.2;
+  const PLATEAU_END = 0.8;
+  // arrive 要素はもっと長く居座ってから、セクション終盤でパスする
+  const ARRIVE_PLATEAU_END = 0.92;
+  const SCALE_FAR = 0.5;
+  const SCALE_NEAR = 1.8;
+
+  const computeProgress = (rect: DOMRect, vh: number, mode: Mode): number => {
+    if (mode === 'extended') {
+      const totalRange = rect.height + vh;
+      if (totalRange <= 0) return 0;
+      return Math.min(1, Math.max(0, (vh - rect.top) / totalRange));
+    }
+    const range = rect.height - vh;
+    if (range <= 0) return 0;
+    return Math.min(1, Math.max(0, -rect.top / range));
+  };
+
+  let ticking = false;
+  const update = () => {
+    const vh = window.innerHeight;
+    for (const { container, mode, items } of entries) {
+      const rect = container.getBoundingClientRect();
+      const progress = computeProgress(rect, vh, mode);
+
+      for (const { el, kind } of items) {
+        // arrive は中央に長く居座ってから、セクション終盤で真正面を突き抜ける
+        // (sticky が外れる前に scale up + opacity down で消える)。
+        const plateauEnd = kind === 'arrive' ? ARRIVE_PLATEAU_END : PLATEAU_END;
+        let scale: number;
+        let opacity: number;
+        if (progress < APPROACH_END) {
+          const t = progress / APPROACH_END;
+          scale = SCALE_FAR + (1 - SCALE_FAR) * t;
+          opacity = t;
+        } else if (progress < plateauEnd) {
+          scale = 1;
+          opacity = 1;
+        } else {
+          const t = (progress - plateauEnd) / (1 - plateauEnd);
+          scale = 1 + (SCALE_NEAR - 1) * t;
+          opacity = 1 - t;
+        }
+        el.style.transform = `scale(${scale})`;
+        el.style.opacity = String(opacity);
+      }
+    }
+    ticking = false;
+  };
+
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(update);
+  };
+
+  update();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+}
+
+// HISTORY セクションを「カードを 1 枚ずつ重ねて切り替える」演出にする。
+// .history-section のスクロール進行度のうち最初の CARDS_START (= HISTORY タイトルの APPROACH_END)
+// は「HISTORY が着地するまでの待機」に使い、カードは全部隠しておく。
+// これで最初のカードが「HISTORY と一緒に下から上に移動しながら現れる」のではなく、
+// スクロールロックが効いて HISTORY が真正面に着地してから、落ち着いて奥から手前へ飛び出してくる。
+// 残り (1 - CARDS_START) を N 等分し、各区間で About セクションと同じカーブで
+//   approach(scale 0.5→1 / opacity 0→1) → stay(1) → pass(scale 1→1.8 / opacity 1→0)
+// と補間して「今の 1 枚」だけを真正面を突き抜けさせる。
+// カードは grid で同じ位置に重ねてあるため DOM 差し替えは不要。
+function initHistoryCycle() {
+  const container = document.querySelector<HTMLElement>('.history-section');
+  const textCards = Array.from(document.querySelectorAll<HTMLElement>('[data-history-card]'));
+  const imageCards = Array.from(document.querySelectorAll<HTMLElement>('[data-history-image-card]'));
+  if (!container || textCards.length === 0) return;
+  // テキストと画像を index でペアリングして同じ scale/opacity を適用する
+  const groups = [textCards, imageCards].filter((g) => g.length > 0);
+
+  const CARDS_START = 0.2;
+  const APPROACH_END = 0.5; // 接近に半分以上の区間を使って scale 変化をさらに緩やかに
+  const PLATEAU_END = 0.75;
+  const SCALE_FAR = 0.5;
+  const SCALE_NEAR = 1.8;
+  const OVERLAP_MULT = 0.3; // 各カードの尺を +30% 延ばし、隣接カードと時間を重ねる
+  const N = textCards.length;
+  // smootherstep (6t^5 - 15t^4 + 10t^3) — smoothstep より両端がさらになだらかなS字。
+  // 「スクロール直後にふわっと立ち上がって、中央に着く手前でじわっと止まる」挙動にする。
+  const smootherstep = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
+  // CARDS_START 以降の残り区間を N 枚のカードに割り当てる。cardWidth は尺を伸ばした分広く、
+  // stride は隣接カードの開始間隔。カード 0 が CARDS_START で始まり、カード N-1 が 1.0 で終わる。
+  const available = 1 - CARDS_START;
+  const cardWidth = (available / N) * (1 + OVERLAP_MULT);
+  const stride = N > 1 ? (available - cardWidth) / (N - 1) : 0;
+
+  let ticking = false;
+  const update = () => {
+    const rect = container.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const range = rect.height - vh;
+    if (range > 0) {
+      const rawProgress = Math.min(1, Math.max(0, -rect.top / range));
+      for (let i = 0; i < N; i++) {
+        const cardStart = CARDS_START + i * stride;
+        const local = (rawProgress - cardStart) / cardWidth;
+
+        let scale: number;
+        let opacity: number;
+        if (local <= 0 || local >= 1) {
+          // カードの自分区間の外 → 完全に非表示
+          scale = SCALE_FAR;
+          opacity = 0;
+        } else if (local < APPROACH_END) {
+          const t = smootherstep(local / APPROACH_END);
+          scale = SCALE_FAR + (1 - SCALE_FAR) * t;
+          opacity = t;
+        } else if (local < PLATEAU_END) {
+          scale = 1;
+          opacity = 1;
+        } else {
+          // 真正面を突き抜けて、scale 1 → SCALE_NEAR、opacity 1 → 0 で退場させる
+          const t = smootherstep((local - PLATEAU_END) / (1 - PLATEAU_END));
+          scale = 1 + (SCALE_NEAR - 1) * t;
+          opacity = 1 - t;
+        }
+
+        for (const group of groups) {
+          if (group[i]) {
+            group[i].style.transform = `scale(${scale})`;
+            group[i].style.opacity = String(opacity);
+          }
+        }
+      }
+    }
+    ticking = false;
+  };
+
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(update);
+  };
+
+  update();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+}
+
+// 各 [data-zflyby] 要素が viewport 下端から中央へ上がってくる間に
+// scale 0.5 → 1 と opacity 0 → 1 で立ち上がり、到達後は scale 1 のまま
+// スクロールに乗ってそのまま上方向へ流れていく (sticky しないので通過してそのまま抜ける)。
+// 進行度 progress = (viewport中心 - 要素中心) / viewport高
+//   progress <= APPROACH_START (下方): scale 0.5, opacity 0
+//   progress >= APPROACH_END   (中央付近～上方): scale 1, opacity 1
+//   その間は線形補間
+function initZFlybyOnScroll() {
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-zflyby]'));
+  if (items.length === 0) return;
+
+  const SCALE_FAR = 0.5;
+  const APPROACH_START = -0.5;
+  const APPROACH_END = -0.15;
+
+  let ticking = false;
+  const update = () => {
+    const vh = window.innerHeight;
+    const centerY = vh / 2;
+    for (const el of items) {
+      const rect = el.getBoundingClientRect();
+      const elCenter = rect.top + rect.height / 2;
+      const progress = (centerY - elCenter) / vh;
+
+      let scale: number;
+      let opacity: number;
+      if (progress <= APPROACH_START) {
+        scale = SCALE_FAR;
+        opacity = 0;
+      } else if (progress >= APPROACH_END) {
+        scale = 1;
+        opacity = 1;
+      } else {
+        const t = (progress - APPROACH_START) / (APPROACH_END - APPROACH_START);
+        scale = SCALE_FAR + (1 - SCALE_FAR) * t;
+        opacity = t;
+      }
+
+      el.style.transform = `scale(${scale})`;
+      el.style.opacity = String(opacity);
+    }
+    ticking = false;
+  };
+
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(update);
+  };
+
+  update();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+}
+
 const heroSection = document.querySelector<HTMLElement>('[data-hero]');
 const heroVideo = document.querySelector<HTMLVideoElement>('[data-hero-video]');
 
@@ -278,6 +517,9 @@ if (heroSection && heroVideo) {
 
 initRevealOnScroll();
 initRevealUpOnScroll();
+initZApproachOnScroll();
+initZFlybyOnScroll();
+initHistoryCycle();
 
 // document.querySelectorAll<HTMLElement>('[data-sphere]').forEach((el) => {
 //   mountFlowingSphere(el);
@@ -386,22 +628,33 @@ function initTypewriter(target: HTMLElement, delayMs = 1500, speed = 25, thresho
 }
 
 const aboutRight = document.querySelector<HTMLParagraphElement>('.about-right p');
-const aboutSticky = document.querySelector<HTMLElement>('.about-sticky');
-if (aboutRight && aboutSticky) {
+const aboutSection = document.querySelector<HTMLElement>('.about-section');
+if (aboutRight && aboutSection) {
+  // .about-section はビューポートより背が高いため IntersectionObserver の threshold が機能しない。
+  // zapproach と同じ進行度 (0〜1) を直接計算して、プラトー入り口に差し掛かったら発火する。
   const originalHTML = aboutRight.innerHTML;
   reserveHeight(aboutRight);
   aboutRight.innerHTML = '';
   let typed = false;
 
-  const start = () => {
-    if (typed || !aboutSticky.classList.contains('is-revealed')) return;
-    typed = true;
-    setTimeout(() => typewriteInto(aboutRight, originalHTML, 25), 1500);
+  const check = () => {
+    if (typed) return;
+    const rect = aboutSection.getBoundingClientRect();
+    const range = rect.height - window.innerHeight;
+    if (range <= 0) return;
+    const progress = Math.min(1, Math.max(0, -rect.top / range));
+    // プラトー手前 (APPROACH_END = 0.2) あたりで打鍵開始
+    if (progress >= 0.15) {
+      typed = true;
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('resize', check);
+      setTimeout(() => typewriteInto(aboutRight, originalHTML, 25), 300);
+    }
   };
 
-  const mutObserver = new MutationObserver(start);
-  mutObserver.observe(aboutSticky, { attributes: true, attributeFilter: ['class'] });
-  start();
+  window.addEventListener('scroll', check, { passive: true });
+  window.addEventListener('resize', check, { passive: true });
+  check();
 }
 
 const workRight = document.querySelector<HTMLParagraphElement>('.work-right p');

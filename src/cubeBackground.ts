@@ -5,7 +5,7 @@ type Cube = {
   material: THREE.MeshBasicMaterial;
   baseScale: number;
   rotationSpeed: number;
-  riseSpeed: number;
+  approachSpeed: number;
   hasEntered: boolean;
   // vx: number;
   // vy: number;
@@ -43,13 +43,17 @@ export function mountCubeBackground(container: HTMLElement) {
   const cubes: Cube[] = [];
   const COUNT = isMobile ? 10 : 18;
 
+  // xy のスポーン範囲は z=0 (シーン中央) の可視領域に基づく。
+  // 遠方 (INIT_FAR_Z) では中央寄りに密集し、カメラに近づくほど四方へ広がって見える。
+  const SPAWN_Z_REFERENCE = 0;
   let xRange = 24;
-  const computeXRange = () => {
+  let yRange = 16;
+  const computeSpawnRange = () => {
     const vFOV = (camera.fov * Math.PI) / 180;
-    const distance = camera.position.z - -2;
+    const distance = camera.position.z - SPAWN_Z_REFERENCE;
     const visibleHeight = 2 * Math.tan(vFOV / 2) * distance;
-    const visibleWidth = visibleHeight * camera.aspect;
-    xRange = visibleWidth * 1.0;
+    yRange = visibleHeight;
+    xRange = visibleHeight * camera.aspect;
   };
 
   const resize = () => {
@@ -59,7 +63,7 @@ export function mountCubeBackground(container: HTMLElement) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    computeXRange();
+    computeSpawnRange();
   };
   resize();
   // 初回ロード時のサイズ誤測定を自動で補正するため、コンテナのサイズ変化を監視する
@@ -68,8 +72,11 @@ export function mountCubeBackground(container: HTMLElement) {
   window.addEventListener('resize', resize);
 
   const INIT_SEED = 42;
-  const INIT_STAGGER = 3;
-  const INIT_BELOW_SCREEN_START = -40;
+  const INIT_STAGGER_Z = 2;
+  // 通常動作範囲の奥端。ここより奥 (z がさらに小さい) に初期配置して段階的に進入させる
+  const INIT_FAR_Z = -30;
+  // カメラ (z=15) 手前でワープさせる位置。ここを超えたら奥にリセット
+  const WRAP_NEAR_Z = 13;
   const seededRand = mulberry32(INIT_SEED);
 
   for (let i = 0; i < COUNT; i++) {
@@ -77,9 +84,9 @@ export function mountCubeBackground(container: HTMLElement) {
     const mesh = new THREE.Mesh(geometry, cubeMaterial);
 
     const px = (seededRand() - 0.5) * xRange;
-    const pz = (seededRand() - 0.5) * 8 - 2;
-    // 画面外下に段をつけて配置し、riseSpeed で順に上がってくる演出にする
-    const py = INIT_BELOW_SCREEN_START - i * INIT_STAGGER - seededRand() * 2;
+    const py = (seededRand() - 0.5) * yRange;
+    // 画面奥に段をつけて配置し、approachSpeed で順にカメラへ近づいてくる演出にする
+    const pz = INIT_FAR_Z - i * INIT_STAGGER_Z - seededRand() * 2;
     mesh.position.set(px, py, pz);
 
     const scale = isMobile ? 0.8 + seededRand() * 1.2 : 1.2 + seededRand() * 2.4;
@@ -95,7 +102,7 @@ export function mountCubeBackground(container: HTMLElement) {
       material: cubeMaterial,
       baseScale: scale,
       rotationSpeed: 0.002 + seededRand() * 0.004,
-      riseSpeed: 0.01 + seededRand() * 0.015,
+      approachSpeed: 0.015 + seededRand() * 0.025,
       hasEntered: false,
       // vx: 0,
       // vy: 0,
@@ -134,12 +141,6 @@ export function mountCubeBackground(container: HTMLElement) {
   // };
   // window.addEventListener('mousemove', onMouseMove, { passive: true });
   // window.addEventListener('mouseleave', onMouseLeave);
-
-  // カメラから見えている範囲の外でリサイクルする（キューブの z ごとに可視高さが違うため個別に計算）
-  const visibleHalfHeightAt = (z: number) => {
-    const vFOV = (camera.fov * Math.PI) / 180;
-    return Math.tan(vFOV / 2) * (camera.position.z - z);
-  };
 
   // const heroSection = document.querySelector<HTMLElement>('.hero');
   // let FADE_IN_START = 0;
@@ -186,7 +187,7 @@ export function mountCubeBackground(container: HTMLElement) {
     // }
 
     for (const c of cubes) {
-      c.mesh.position.y += c.riseSpeed + boost;
+      c.mesh.position.z += c.approachSpeed + boost;
       c.mesh.rotation.z += c.rotationSpeed;
 
       // if (mouseActive && Math.abs(rayDir.z) > 1e-6) {
@@ -214,24 +215,15 @@ export function mountCubeBackground(container: HTMLElement) {
       // c.vx *= VELOCITY_FRICTION;
       // c.vy *= VELOCITY_FRICTION;     
 
-      const margin = visibleHalfHeightAt(c.mesh.position.z) + c.baseScale;
-      const topY = Math.max(20, margin);
-      const bottomY = -margin;
-      if (!c.hasEntered && c.mesh.position.y >= bottomY) {
+      if (!c.hasEntered && c.mesh.position.z >= INIT_FAR_Z) {
         c.hasEntered = true;
       }
-      if (c.hasEntered) {
-        if (c.mesh.position.y > topY) {
-          c.mesh.position.y = bottomY;
-          c.mesh.position.x = (Math.random() - 0.5) * xRange;
-          // c.vx = 0;
-          // c.vy = 0;
-        } else if (c.mesh.position.y < bottomY) {
-          c.mesh.position.y = topY;
-          c.mesh.position.x = (Math.random() - 0.5) * xRange;
-          // c.vx = 0;
-          // c.vy = 0;
-        }
+      if (c.hasEntered && c.mesh.position.z > WRAP_NEAR_Z) {
+        c.mesh.position.z = INIT_FAR_Z;
+        c.mesh.position.x = (Math.random() - 0.5) * xRange;
+        c.mesh.position.y = (Math.random() - 0.5) * yRange;
+        // c.vx = 0;
+        // c.vy = 0;
       }
     }
     renderer.render(scene, camera);

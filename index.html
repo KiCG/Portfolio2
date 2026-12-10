@@ -64,15 +64,15 @@
     <section class="placeholder">
       <div class="about">
 
-        <div class="about-section">
-          <div class="about-sticky" data-reveal>
+        <div class="about-section" data-zapproach-container>
+          <div class="about-sticky" data-zapproach>
           <h1>ABOUT</h1>
           <div class="about-left">
             <h2 class="about-middle">自分のいいなを起点に、<br>
               使う人の視点で調整する</h2>
           </div>
           <div class="about-right">
-            <p>大学では3DCGとプログラミング、<br> 
+            <p>大学では3DCGとプログラミング、<br>
               そして研究室ではデザインを勉強しています。<br>
               <br>
               機能面を追い求める <strong>プログラミング</strong>、<br>
@@ -127,166 +127,121 @@
 
       </div>
       <div class="history">
-        <div class="history-section">
-          <h1>HISTORY</h1>
+        <div class="history-section" data-zapproach-container>
+          <h1 data-zapproach-arrive>HISTORY</h1>
           <div class="history-left">
-            <div class="history-item" data-reveal-up>
-              <img src="/src/assets/history.svg" alt="history" />
-              <div class="history-item__text">
-                <h1>2023-Present</h1>
-                <h2>京都産業大学 情報理工学部 入学</h2>
+            <!-- 8 エントリを同じ位置に重ねて配置。JS が現在インデックスの scale/opacity だけを上げる -->
+            <div class="history-slot">
+              <div class="history-item" data-history-card>
+                <div class="history-item__text">
+                  <h1>2023-Present</h1>
+                  <h2>京都産業大学 情報理工学部 入学</h2>
+                </div>
               </div>
-            </div>
-            <div class="history-item" data-reveal-up>
-              <img src="/src/assets/history.svg" alt="history" />
-              <div class="history-item__text">
-                <h1>2023-Present</h1>
-                <h2>電子計算機応用部 入部</h2>
-                <p>電子計算機応用部(通称 C.A.C)に入部。<br>
-                電子計算機応用部では<b>CG班</b>に所属し、<br>
-                3DCGを勉強していました。<br>
-                <br>
-                3回生の時には、<b>CG班のチーフ</b>になり、<br>
-                モデリングコンテストの開催、採点を行いました。</p>
+              <div class="history-item" data-history-card>
+                <div class="history-item__text">
+                  <h1>2023-Present</h1>
+                  <h2>電子計算機応用部 入部</h2>
+                  <p>電子計算機応用部(通称 C.A.C)に入部。<br>
+                  電子計算機応用部では<b>CG班</b>に所属し、<br>
+                  3DCGを勉強していました。<br>
+                  <br>
+                  3回生の時には、<b>CG班のチーフ</b>になり、<br>
+                  モデリングコンテストの開催、採点を行いました。</p>
+                </div>
               </div>
-            </div>
-            <div class="history-item" data-reveal-up>
-              <img src="/src/assets/history.svg" alt="history" />
-              <div class="history-item__text">
-                <h1>2025</h1>
-                <h2>KC3HACK 2025 参加</h2>
-                <p>このハッカソンでは、<br>
-                <b>「カンサイ」</b>というキーワードが与えられました。<br>
-              <br>
-                私たちのチームは、<br>
-                <strong>どんなモノでも粉物と判定するジョークアプリ</strong> として、<br>
-                <strong>粉物マスター(鉄平ちゃん)</strong>を開発しました。 <br>
-                私はバックエンドの、Gemini API周りを担当しました。 <br>
-                <!-- これは私にとって、初めてのハッカソン、初めてのチーム開発経験となりました。<br>
-                そのため、右も左も分からない状態での開発となりましたが、アプリのアイデア出しや、 <br>
-                Gemini APIへのプロンプトなど、できることは積極的に取り組み、チームへ貢献することを意識して取り組みました。 -->
-                 </p>
-              </div>
-            </div>
-            <div class="history-item" data-reveal-up>
-              <img src="/src/assets/history.svg" alt="history" />
-              <div class="history-item__text">
-                <h1>2025</h1>
-                <h2>BitSummitGameJam 2025 参加</h2>
-                <p>BitSummitGameJamには、<br>
-                  CGデザイナーとして参加しました。<br>
+              <div class="history-item" data-history-card>
+                <div class="history-item__text">
+                  <h1>2025</h1>
+                  <h2>KC3HACK 2025 参加</h2>
+                  <p>このハッカソンでは、<br>
+                  <b>「カンサイ」</b>というキーワードが与えられました。<br>
                   <br>
                   私たちのチームは、<br>
-                  <strong>ダンスダンスエヴォリューション</strong>の<br>
-                  コントローラーで操作する、 <br>
-                  temple run likeな<strong>ランゲーム</strong>として、<br>
-                  <strong>Phantom Mirror</strong>を開発しました。<br>
-                  <!-- 担当した範囲として、本棚や机などのプロップの作成と、<br>
-                  2Dデザイナーからいただいた 3面図を元に、<br>
-                  敵キャラクターのモデリングとアニメーションを作成しました。 -->
-                 </p>
+                  <strong>どんなモノでも粉物と判定するジョークアプリ</strong> として、<br>
+                  <strong>粉物マスター(鉄平ちゃん)</strong>を開発しました。 <br>
+                  私はバックエンドの、Gemini API周りを担当しました。</p>
+                </div>
               </div>
-            </div>
-            <div class="history-item" data-reveal-up>
-              <img src="/src/assets/history.svg" alt="history" />
-              <div class="history-item__text">
-                <h1>2025</h1>
-                <h2>ボカコレ 2025 夏 参加</h2>
-                <p>ボカロコレクション（通称ボカコレ）に参加しました。<br>
-                  <br>
-                  私は<b>3DCG</b>部分を担当し、<br>
-                  MVで使われているCG素材を作成しました。<br>
-                  
-                  <!-- 参加したメンバーは、全員C.A.Cのメンバーで、<br>
-                  イラスト3人、音楽1人、映像1人、CG1人の、<br>
-                  合計6人でチームを組み、MV制作を行いました。<br>
-                  私はCGを担当し、チームメンバーのアイデアを、<br>
-                  形にするということを行いました。<br>
-                  その際に、フィードバックと改善のイテレータを、<br>
-                  高速で回す必要がありました。<br>
-                  そのため、アセットの配置やアニメーションを<br>
-                  ある程度ノードで管理し、パラメータを変えるだけで<br>
-                  高速に修正ができるように設計しました。 -->
-                  </p>
+              <div class="history-item" data-history-card>
+                <div class="history-item__text">
+                  <h1>2025</h1>
+                  <h2>BitSummitGameJam 2025 参加</h2>
+                  <p>BitSummitGameJamには、<br>
+                    CGデザイナーとして参加しました。<br>
+                    <br>
+                    私たちのチームは、<br>
+                    <strong>ダンスダンスエヴォリューション</strong>の<br>
+                    コントローラーで操作する、 <br>
+                    temple run likeな<strong>ランゲーム</strong>として、<br>
+                    <strong>Phantom Mirror</strong>を開発しました。</p>
+                </div>
               </div>
-            </div>
-            <div class="history-item" data-reveal-up>
-              <img src="/src/assets/history.svg" alt="history" />
-              <div class="history-item__text">
-                <h1>2025-Present</h1>
-                <h2>伊藤慎一郎研究室 配属</h2>
-                <p>私は現在、伊藤慎一郎研究室に所属しています。<br>
-                  伊藤研は<b>デザイン</b>や、<br>
-                  <b>デジタルファブリケーション</b>を、<br>
-                  キーワードとしており、<br>
-                  <b>デザインの方法やプロセス、考え方</b>について学びました。<br>
-                  <br>
-                  現在は<b>漆の経年変化シミュレーション</b><br>
-                  についての研究を行っています。
-                  <!-- 3回生の秋学期に、伊藤慎一郎研究室（通称伊藤研）に配属されました。<br>
-                  伊藤研は、デザインやデジタルファブリケーションをキーワードとしています。<br>
-                  私は3DCGに興味があることと、ビジュアルを作ることにも関心があったので、<br>
-                  伊藤研を希望しました。<br> -->
-                  <!-- <br>
-                  伊藤研では、デザインの方法、プロセス、考え方について学びました。<br>
-                  見た目や機能としての成果物に拘ってきた私にとって、<br>
-                  デザインプロセスを通じて、誰に、何のためにといったことを<br>
-                  考えるのはとても新鮮でした。<br>
-                  特に、ユーザーシナリオを意識したアプローチは、<br>
-                  私が大切にしている<strong>自分のいいなを起点に、使う人の視点で調整する</strong> <br>
-                  という考え方に、強く作用しています。 <br> -->
-                </p>
+              <div class="history-item" data-history-card>
+                <div class="history-item__text">
+                  <h1>2025</h1>
+                  <h2>ボカコレ 2025 夏 参加</h2>
+                  <p>ボカロコレクション（通称ボカコレ）に参加しました。<br>
+                    <br>
+                    私は<b>3DCG</b>部分を担当し、<br>
+                    MVで使われているCG素材を作成しました。</p>
+                </div>
               </div>
-            </div>
-            <div class="history-item" data-reveal-up>
-              <img src="/src/assets/history.svg" alt="history" />
-              <div class="history-item__text">
-                <h1>2025</h1>
-                <h2>TeraCoder 2025 CyberAgent賞 受賞</h2>
-                <p>京都産業大学で開催された、<br>
-                  学内競技プログラミングコンテストである<br>
-                  TeraCoder 2025にて、<b>CyberAgent賞</b>を受賞しました。<br>
-                  <!-- 私はプログラミングの勉強の一環として、AtCoderに参加していました。<br>
-                  レートは500程度と、基本的なアルゴリズムを理解している程度ですが、<br>
-                  地道に勉強を続けてきたおかげで、学内コンテストにて受賞できたのだと思います。 -->
-                </p>
+              <div class="history-item" data-history-card>
+                <div class="history-item__text">
+                  <h1>2025-Present</h1>
+                  <h2>伊藤慎一郎研究室 配属</h2>
+                  <p>私は現在、伊藤慎一郎研究室に所属しています。<br>
+                    伊藤研は<b>デザイン</b>や、<br>
+                    <b>デジタルファブリケーション</b>を、<br>
+                    キーワードとしており、<br>
+                    <b>デザインの方法やプロセス、考え方</b>について学びました。<br>
+                    <br>
+                    現在は<b>漆の経年変化シミュレーション</b><br>
+                    についての研究を行っています。</p>
+                </div>
               </div>
-            </div>
-            <div class="history-item-last" data-reveal-up>
-              <img src="/src/assets/history-last.svg" alt="history" />
-              <div class="history-item__text">
-                <h1>2026</h1>
-                <h2>Kyoto Micro Maker Faire 2026 出展</h2>
-                <p>伊藤研で制作したプロジェクトを、<br>
-                  <b>Kyoto Micro Maker Faire 2026</b>にて<br>
-                  出展させていただきました。 <br>
-                  <br>
-                  私が提案したプロジェクトは、<br>
-                  <b>Emotional-Monster-Marker</b>というタイトルで、<br>
-                  <b>感情を入力</b>すると、<br>
-                  AIが<b>オリジナルの感情モンスターを作成</b>し、<br>
-                  それを<b>自動で3Dプリント</b>してもらえる体験型の遊びです。<br>
-                  <br>
-                  このプロジェクトは、<br>
-                  <b>「感情」</b>を伝えることや表現することが苦手な子供でも、<br>
-                  簡単な入力だけで<b>感情をモンスターとして可視化・可触化</b> <br>
-                  できるようにするという目的の元で制作しました。
-                </p>
-                <!-- このプロジェクトは、3回生秋の特別研究1にて、<strong>インクルーシブな感覚遊び・休みの提案</strong> <br>
-                というテーマが与えられたことから始まります。<br>
-                太陽が丘公園の <strong>インクルーシブDAY</strong> にて、フィールドリサーチを3回ほど行い -->
+              <div class="history-item" data-history-card>
+                <div class="history-item__text">
+                  <h1>2025</h1>
+                  <h2>TeraCoder 2025 CyberAgent賞 受賞</h2>
+                  <p>京都産業大学で開催された、<br>
+                    学内競技プログラミングコンテストである<br>
+                    TeraCoder 2025にて、<b>CyberAgent賞</b>を受賞しました。</p>
+                </div>
+              </div>
+              <div class="history-item-last" data-history-card>
+                <div class="history-item__text">
+                  <h1>2026</h1>
+                  <h2>Kyoto Micro Maker Faire 2026 出展</h2>
+                  <p>伊藤研で制作したプロジェクトを、<br>
+                    <b>Kyoto Micro Maker Faire 2026</b>にて<br>
+                    出展させていただきました。 <br>
+                    <br>
+                    私が提案したプロジェクトは、<br>
+                    <b>Emotional-Monster-Marker</b>というタイトルで、<br>
+                    <b>感情を入力</b>すると、<br>
+                    AIが<b>オリジナルの感情モンスターを作成</b>し、<br>
+                    それを<b>自動で3Dプリント</b>してもらえる体験型の遊びです。<br>
+                    <br>
+                    このプロジェクトは、<br>
+                    <b>「感情」</b>を伝えることや表現することが苦手な子供でも、<br>
+                    簡単な入力だけで<b>感情をモンスターとして可視化・可触化</b> <br>
+                    できるようにするという目的の元で制作しました。</p>
+                </div>
               </div>
             </div>
           </div>
           <div class="history-right">
-            <div class="history-img"></div>
-            <div class="history-img">
+            <div class="history-img-slot">
+            <div class="history-img" data-history-image-card></div>
+            <div class="history-img" data-history-image-card>
               <img src="/src/assets/optimized/castle-1280.webp" srcset="/src/assets/optimized/castle-800.webp 800w, /src/assets/optimized/castle-1280.webp 1280w, /src/assets/optimized/castle-1920.webp 1920w" sizes="(max-width: 768px) 100vw, 35vw" width="1280" height="779" loading="lazy" decoding="async" alt="">
             </div>
-            <div class="history-img">
+            <div class="history-img" data-history-image-card>
               <img src="/src/assets/optimized/judge_app-1280.webp" srcset="/src/assets/optimized/judge_app-800.webp 800w, /src/assets/optimized/judge_app-1280.webp 1280w, /src/assets/optimized/judge_app-1920.webp 1920w" sizes="(max-width: 768px) 100vw, 35vw" width="1280" height="832" loading="lazy" decoding="async" alt="">
             </div>
-            <div class="history-img" data-carousel>
+            <div class="history-img" data-history-image-card data-carousel>
               <div class="work-card__track">
                 <img src="/src/assets/optimized/work/PhantomMirror-1280.webp" srcset="/src/assets/optimized/work/PhantomMirror-800.webp 800w, /src/assets/optimized/work/PhantomMirror-1280.webp 1280w, /src/assets/optimized/work/PhantomMirror-1920.webp 1920w" sizes="(max-width: 768px) 100vw, 35vw" width="1280" height="720" loading="lazy" decoding="async" alt="" class="work-card__slide is-active">
                 <img src="/src/assets/optimized/work/PhantomMirror_enemy-1280.webp" srcset="/src/assets/optimized/work/PhantomMirror_enemy-800.webp 800w, /src/assets/optimized/work/PhantomMirror_enemy-1280.webp 1280w, /src/assets/optimized/work/PhantomMirror_enemy-1920.webp 1920w" sizes="(max-width: 768px) 100vw, 35vw" width="1280" height="905" loading="lazy" decoding="async" alt="" class="work-card__slide">
@@ -300,7 +255,7 @@
               <button type="button" class="work-card__nav work-card__nav--next" data-dir="1" aria-label="次へ">›</button>
               <div class="work-card__dots" data-dots></div>
             </div>
-            <div class="history-img" data-carousel>
+            <div class="history-img" data-history-image-card data-carousel>
               <div class="work-card__track">
                 <img src="/src/assets/optimized/work/vocacolle-1280.webp" srcset="/src/assets/optimized/work/vocacolle-800.webp 800w, /src/assets/optimized/work/vocacolle-1280.webp 1280w, /src/assets/optimized/work/vocacolle-1920.webp 1920w" sizes="(max-width: 768px) 100vw, 35vw" width="1280" height="591" loading="lazy" decoding="async" alt="" class="work-card__slide is-active">
                 <video src="/src/assets/optimized/work/corridor.mp4" poster="/src/assets/optimized/work/corridor-poster.webp" preload="none" data-lazy-video class="work-card__slide" muted loop playsinline></video>
@@ -314,7 +269,7 @@
               <button type="button" class="work-card__nav work-card__nav--next" data-dir="1" aria-label="次へ">›</button>
               <div class="work-card__dots" data-dots></div>
             </div>
-            <div class="history-img" data-carousel>
+            <div class="history-img" data-history-image-card data-carousel>
               <div class="work-card__track">
                 <img src="/src/assets/optimized/inclusive-1280.webp" srcset="/src/assets/optimized/inclusive-800.webp 800w, /src/assets/optimized/inclusive-1280.webp 1280w, /src/assets/optimized/inclusive-1920.webp 1920w" sizes="(max-width: 768px) 100vw, 35vw" width="1280" height="853" loading="lazy" decoding="async" alt="" class="work-card__slide is-active">
                 <img src="/src/assets/optimized/work/emotional-monster-maker/image03-1280.webp" srcset="/src/assets/optimized/work/emotional-monster-maker/image03-800.webp 800w, /src/assets/optimized/work/emotional-monster-maker/image03-1280.webp 1280w, /src/assets/optimized/work/emotional-monster-maker/image03-1920.webp 1920w" sizes="(max-width: 768px) 100vw, 35vw" width="1280" height="835" loading="lazy" decoding="async" alt="" class="work-card__slide">
@@ -328,8 +283,8 @@
               <button type="button" class="work-card__nav work-card__nav--next" data-dir="1" aria-label="次へ">›</button>
               <div class="work-card__dots" data-dots></div>
             </div>
-            <div class="history-img"></div>
-            <div class="history-img" data-carousel>
+            <div class="history-img" data-history-image-card></div>
+            <div class="history-img" data-history-image-card data-carousel>
               <div class="work-card__track">
                 <img src="/src/assets/optimized/emm-1280.webp" srcset="/src/assets/optimized/emm-800.webp 800w, /src/assets/optimized/emm-1280.webp 1280w, /src/assets/optimized/emm-1920.webp 1920w" sizes="(max-width: 768px) 100vw, 35vw" width="1280" height="693" loading="lazy" decoding="async" alt="" class="work-card__slide is-active">
                 <img src="/src/assets/optimized/work/emotional-monster-maker/image17-1280.webp" srcset="/src/assets/optimized/work/emotional-monster-maker/image17-800.webp 800w, /src/assets/optimized/work/emotional-monster-maker/image17-1280.webp 1280w, /src/assets/optimized/work/emotional-monster-maker/image17-1920.webp 1920w" sizes="(max-width: 768px) 100vw, 35vw" width="1280" height="960" loading="lazy" decoding="async" alt="" class="work-card__slide">
@@ -344,8 +299,7 @@
               <button type="button" class="work-card__nav work-card__nav--next" data-dir="1" aria-label="次へ">›</button>
               <div class="work-card__dots" data-dots></div>
             </div>
-            
-            
+            </div>
           </div>
         </div>
       </div>

@@ -1,0 +1,35 @@
+/*
+ * Noise Grid 用のスタイル
+ *
+ * <div class="noise-grid">                      ← createNoiseGrid() に渡す要素（高さを指定すること）
+ *                                                  正方形にするなら class="noise-grid noise-grid--square" にして幅だけ指定
+ *   <div class="noise-grid__overlay">文字</div>  ← 作品の上に重ねる文字（任意）
+ * </div>
+ */
+
+.noise-grid {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate; /* 文字の色の反転を、この作品の canvas との間だけで行う */
+}
+
+/* 正方形にする（グリッドが切れも余白もなく、ぴったり収まる）。幅だけ指定すれば高さは自動で決まる */
+.noise-grid--square {
+  aspect-ratio: 1 / 1;
+}
+
+/* 作品の真ん中（= 平面の中心）に重ねる文字 */
+.noise-grid__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+
+  /* 白い文字を difference で合成 → 白い背景の上では黒、黒い平面の上では白に反転する。
+     ページ側の --fg と衝突しないよう、専用の変数名にしている */
+  color: var(--noise-grid-fg, #fff);
+  mix-blend-mode: difference;
+  pointer-events: none; /* 文字の上でもマウス操作が canvas に届くようにする */
+}

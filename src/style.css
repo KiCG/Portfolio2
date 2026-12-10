@@ -436,12 +436,42 @@ body.theme-dark .history h1 {
   transform: translateY(0);
 }
 
+/* [data-zapproach-container] の中にある以下の要素を、コンテナの進行度 (0〜1) に応じて
+   scale + opacity でアニメーションする。JS (initZApproachOnScroll) が制御する。
+   - [data-zapproach]: 接近 → プラトー → 通過（通過時に拡大して不透明度を落とす）
+   - [data-zapproach-arrive]: 接近のみ、到達後は scale 1 のまま留まる（ヘッダー用） */
+[data-zapproach],
+[data-zapproach-arrive] {
+  opacity: 0;
+  transform: scale(0.5);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+/* 要素がビューポート下端から中央へ上がってくる間に scale 0.5 → 1 で立ち上げ、
+   到達後は scale 1 のままスクロールと共に流れていく。
+   JS (initZFlybyOnScroll) が個別要素ごとに値を算出する。 */
+[data-zflyby] {
+  opacity: 0;
+  transform: scale(0.5);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-reveal],
   [data-reveal-up] {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+  [data-zapproach],
+  [data-zapproach-arrive],
+  [data-zflyby] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 
@@ -454,18 +484,20 @@ body.theme-dark .history h1 {
 }
 
 .about-section {
-  min-height: 1200px;
+  min-height: 1800px;
   margin-bottom: 200px;
 }
 
+/* sticky で画面中央に居座らせ、JS の scale と同居できるよう
+   縦中央寄せは translate プロパティ (transform とは独立) で行う。 */
 .about-sticky {
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
   width: 100%;
   position: sticky;
-  top: 100px;
-  will-change: auto;
+  top: 50%;
+  translate: 0 -50%;
 }
 
 .about-sticky > h1 {
@@ -515,25 +547,55 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
-  /* padding-bottom: -200px; */
-  max-height: 2750px;
+  /* 8 エントリ分のカード切替＋HISTORY 着地分で、スクロールしきらずに飛ばされないよう余裕を持たせる */
+  min-height: 750vh;
   margin-bottom: 400px;
 }
 
+/* history-left / history-right 共通のスティッキースロット。
+   内側のカード (text または image) を grid 1x1 で重ね、現在枚だけ scale/opacity を上げる。 */
+.history-slot,
+.history-img-slot {
+  position: sticky;
+  top: 50%;
+  translate: 0 -50%;
+  width: 100%;
+  display: grid;
+  grid-template: 1fr / 1fr;
+}
+
+.history-slot > [data-history-card],
+.history-img-slot > [data-history-image-card] {
+  grid-row: 1;
+  grid-column: 1;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  opacity: 0;
+  transform: scale(0.5);
+  backface-visibility: hidden;
+}
+
+/* HISTORY 見出しは top:50px に居座るが、スケールの原点を画面縦中央 (sticky時に viewport center)
+   に置くことで、見出しが「画面真正面から奥へ退くように縮む」イメージになる。
+   要素は viewport top:50px に居るので、要素の上端から (50vh - 50px) 下が viewport 中央に相当する。 */
 .history-section > h1 {
   flex-basis: 100%;
   position: sticky;
   top: 50px;
   z-index: 10;
   color: #fff;
+  transform-origin: 50% calc(50vh - 50px);
   /* mix-blend-mode: difference; */
 }
 
+/* 両カラムに section と同じ高さを持たせる。sticky な slot の居座り区間を確保しつつ、
+   flex-wrap の行の高さが片側のカード 1 枚分に縮んでレイアウトが崩れるのを防ぐ。 */
 .history-left {
   width: 65%;
   text-align: left;
   padding-top: 50px;
   padding-left: 100px;
+  min-height: calc(750vh - 100px);
 }
 
 .history-right {
@@ -541,6 +603,7 @@ h1 {
   min-width: 0;
   text-align: left;
   padding-right: 20px;
+  min-height: calc(750vh - 100px);
 }
 
 .history-img {
@@ -939,12 +1002,10 @@ h4.work-card__caption {
     padding-right: 1rem;
   }
   .about-section {
-    min-height: 1600px;
+    min-height: 1800px;
     margin-bottom: 100px;
   }
   .about-sticky {
-    position: sticky;
-    top: 70px;
     flex-direction: column;
     gap: 24px;
   }
@@ -972,6 +1033,7 @@ h4.work-card__caption {
   .history-section > h1 {
     position: sticky;
     top: 70px;
+    transform-origin: 50% calc(50vh - 70px);
   }
   .history-left {
     width: 100%;
