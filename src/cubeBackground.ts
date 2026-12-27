@@ -161,7 +161,7 @@ export function mountCubeBackground(container: HTMLElement) {
   // const TOP_FADE_RANGE_PX = 200;
   // const projected = new THREE.Vector3();
 
-  let rafId: number;
+  let rafId: number | null = null;
   const tick = () => {
     const boost = scrollDelta * PARALLAX_FACTOR;
     scrollDelta *= SCROLL_DECAY;
@@ -237,10 +237,23 @@ export function mountCubeBackground(container: HTMLElement) {
     renderer.render(scene, camera);
     rafId = requestAnimationFrame(tick);
   };
-  tick();
 
-  return () => {
+  // 描画ループの開始・停止。停止中は GPU を使わず、キューブの位置もそのまま保たれる
+  const start = () => {
+    if (rafId !== null) return;
+    // 停止中に溜まったスクロール量でキューブが一気に飛ばないようリセットする
+    lastScrollY = window.scrollY;
+    scrollDelta = 0;
+    tick();
+  };
+  const stop = () => {
+    if (rafId === null) return;
     cancelAnimationFrame(rafId);
+    rafId = null;
+  };
+
+  const dispose = () => {
+    stop();
     resizeObserver.disconnect();
     window.removeEventListener('resize', resize);
     // window.removeEventListener('resize', updateScrollRange);
@@ -253,4 +266,6 @@ export function mountCubeBackground(container: HTMLElement) {
     for (const c of cubes) c.material.dispose();
     container.removeChild(renderer.domElement);
   };
+
+  return { start, stop, dispose };
 }

@@ -84,8 +84,29 @@ if (loader) {
   setTimeout(hideLoader, 5000);
 }
 
+// 立方体の背景は hero を見ている間は動画の裏に隠れて見えないため、
+// about セクションが画面に入ったときに描画を始める。
+// hero まで戻ったとき（about が画面の下に出たとき）と、タブが非表示のときは描画を止める。
 const cubeBg = document.querySelector<HTMLElement>('.cube-bg');
-if (cubeBg) mountCubeBackground(cubeBg);
+const aboutSection = document.querySelector<HTMLElement>('.about');
+if (cubeBg) {
+  const cubes = mountCubeBackground(cubeBg);
+  if (aboutSection) {
+    // about の上端が画面の下端より上にあれば「about 以降にいる」とみなす。
+    // IntersectionObserver だとナビで about を飛び越えたときに通知が来ないため、スクロール位置で判定する
+    const sync = () => {
+      const reachedAbout = aboutSection.getBoundingClientRect().top < window.innerHeight;
+      if (reachedAbout && document.visibilityState === 'visible') cubes.start();
+      else cubes.stop();
+    };
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync, { passive: true });
+    document.addEventListener('visibilitychange', sync);
+    sync();
+  } else {
+    cubes.start();
+  }
+}
 
 type ScrollVideoOptions = {
   section: HTMLElement;
